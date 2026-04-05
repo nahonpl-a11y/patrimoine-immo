@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Patrimoine">
+<title>Patrimoine Immobilier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4efe3;
+  --bg2: #ece5d2;
+  --bg3: #e2d9c2;
+  --card: #faf7f0;
+  --border: #cfc3a0;
+  --accent: #8b6914;
+  --accent2: #b8921e;
+  --green: #2e6b46;
+  --red: #9c3535;
+  --gold: #9a7318;
+  --teal: #2a6e65;
+  --text: #1e1810;
+  --text2: #6b5a38;
+  --text3: #a8966a;
+  --font: 'Syne', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 14px;
+  --radius-sm: 9px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+
+/* ART DECO SVG BACKGROUND */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Art déco geometric pattern — losanges discrets sur fond crème */
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    repeating-linear-gradient(
+      45deg, transparent, transparent 36px,
+      rgba(139,105,20,0.07) 36px, rgba(139,105,20,0.07) 37px
+    ),
+    repeating-linear-gradient(
+      -45deg, transparent, transparent 36px,
+      rgba(139,105,20,0.07) 36px, rgba(139,105,20,0.07) 37px
+    ),
+    repeating-linear-gradient(
+      90deg, transparent, transparent 72px,
+      rgba(139,105,20,0.04) 72px, rgba(139,105,20,0.04) 73px
+    );
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(184,146,30,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 0% 75%, rgba(42,110,101,0.07) 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 90%, rgba(184,146,30,0.08) 0%, transparent 45%);
+  pointer-events: none; z-index: 0;
+}
+
+/* NAV - Art déco gold border */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(244,239,227,0.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+}
+.nav::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent), transparent);
+  opacity: 0.5;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px; background: none; border: none; cursor: pointer;
+  color: var(--text3); transition: color 0.2s;
+  font-family: var(--font); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn svg { width: 22px; height: 22px; }
+
+/* PAGES */
+.page { display: none; padding: 0 0 90px; min-height: 100vh; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* HEADER - Art déco ornement */
+.header {
+  padding: 60px 20px 24px;
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(to bottom, var(--bg) 65%, transparent);
+}
+.header::after {
+  content: '◆ ◇ ◆';
+  display: block;
+  text-align: center;
+  font-size: 8px;
+  color: var(--accent);
+  letter-spacing: 0.4em;
+  margin-top: 10px;
+  opacity: 0.5;
+}
+.header-label { font-family: var(--mono); font-size: 9px; color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 6px; }
+.header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.header-sub { color: var(--text2); font-size: 12px; margin-top: 4px; }
+
+/* CARDS - Art déco */
+.section { padding: 0 16px 24px; }
+.section-title {
+  font-family: var(--mono); font-size: 9px; color: var(--accent); letter-spacing: 0.2em;
+  text-transform: uppercase; margin-bottom: 12px; padding: 0 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::before, .section-title::after { content: '◆'; font-size: 6px; }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; padding: 0 16px; }
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative; overflow: hidden;
+}
+/* Art déco corner ornaments */
+.kpi::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent), transparent);
+}
+.kpi::after {
+  content: '';
+  position: absolute; bottom: 0; right: 0;
+  width: 24px; height: 24px;
+  border-right: 1px solid rgba(201,168,76,0.2);
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+}
+.kpi-label { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+.kpi-value { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 10px; color: var(--text2); margin-top: 4px; }
+.kpi-value.green { color: var(--green); }
+.kpi-value.gold { color: var(--gold); }
+.kpi-value.red { color: var(--red); }
+.kpi-value.blue { color: var(--accent); }
+
+.prop-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+  position: relative;
+}
+/* Art déco side accent */
+.prop-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.prop-card:active::before { opacity: 1; }
+.prop-header {
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  cursor: pointer;
+}
+.prop-badge {
+  display: inline-block; padding: 2px 7px; border-radius: 3px;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 5px;
+  text-transform: uppercase;
+}
+.badge-rp { background: rgba(74,155,142,0.15); color: #7dd8cd; border: 1px solid rgba(74,155,142,0.3); }
+.badge-loc { background: rgba(201,168,76,0.15); color: #e8c96a; border: 1px solid rgba(201,168,76,0.3); }
+.prop-addr { font-size: 14px; font-weight: 700; }
+.prop-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.prop-right { text-align: right; }
+.prop-val { font-size: 17px; font-weight: 700; color: var(--green); }
+.prop-encours { font-size: 11px; color: var(--red); margin-top: 2px; }
+.prop-detail { padding: 0 16px 14px; border-top: 1px solid var(--border); display: none; }
+.prop-detail.open { display: block; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.detail-item {
+  background: var(--bg3); border-radius: var(--radius-sm); padding: 9px 11px;
+  border: 1px solid rgba(201,168,76,0.08);
+}
+.detail-label { font-size: 9px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--mono); margin-bottom: 3px; }
+.detail-val { font-size: 13px; font-weight: 600; }
+.detail-val.green { color: var(--green); }
+.detail-val.red { color: var(--red); }
+.detail-val.gold { color: var(--gold); }
+
+/* CREDITS */
+.credit-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 10px; padding: 14px;
+  position: relative;
+}
+.credit-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent);
+}
+.credit-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.credit-name { font-size: 13px; font-weight: 700; }
+.credit-bank { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.credit-amount { text-align: right; }
+.credit-encours { font-size: 17px; font-weight: 700; color: var(--red); }
+.credit-fin { font-size: 10px; color: var(--text2); }
+.progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin: 10px 0; }
+.progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; }
+.credit-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.credit-stat { text-align: center; background: var(--bg3); border-radius: var(--radius-sm); padding: 7px; border: 1px solid rgba(201,168,76,0.07); }
+.credit-stat-val { font-size: 13px; font-weight: 600; color: var(--text); }
+.credit-stat-lbl { font-size: 8px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+/* PROJECTION */
+.proj-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+  position: relative;
+}
+.proj-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent);
+}
+.slider-group { margin: 14px 0; }
+.slider-label { display: flex; justify-content: space-between; margin-bottom: 7px; }
+.slider-name { font-size: 13px; font-weight: 600; }
+.slider-value { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+input[type=range] {
+  width: 100%; height: 4px; appearance: none;
+  background: var(--bg3); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); cursor: pointer;
+  box-shadow: 0 0 8px rgba(201,168,76,0.5);
+}
+.proj-result { background: var(--bg3); border-radius: var(--radius-sm); padding: 14px; margin-top: 14px; }
+.proj-year { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.proj-year:last-child { border-bottom: none; }
+.proj-year-lbl { font-size: 13px; font-weight: 600; }
+.proj-year-val { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.proj-year-debt { font-family: var(--mono); font-size: 10px; color: var(--red); }
+.proj-year-net { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--gold); }
+
+/* CASHFLOW */
+.cashflow-row {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 7px;
+}
+.cf-name { font-size: 13px; font-weight: 600; }
+.cf-detail { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.cf-val { font-size: 15px; font-weight: 700; }
+.cf-val.pos { color: var(--green); }
+.cf-val.neg { color: var(--red); }
+.cf-total {
+  background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(232,201,106,0.05));
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: var(--radius); padding: 14px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px;
+}
+.cf-total-lbl { font-size: 13px; font-weight: 700; }
+.cf-total-val { font-size: 22px; font-weight: 800; }
+
+/* EDIT */
+.edit-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.3);
+  color: var(--accent); border-radius: var(--radius-sm);
+  padding: 10px 16px; font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; width: 100%; justify-content: center; margin-bottom: 12px;
+}
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%; max-height: 85vh; overflow-y: auto;
+  padding: 22px 20px max(22px, env(safe-area-inset-bottom));
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-size: 17px; font-weight: 800; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+.modal-close { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 10px; color: var(--text2); letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--mono); margin-bottom: 5px; display: block; }
+.form-input {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 13px; color: var(--text);
+  font-family: var(--font); font-size: 14px; outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #8b6914, #b8921e, #8b6914);
+  border: none; border-radius: var(--radius-sm); padding: 13px;
+  color: #faf7f0; font-family: var(--font); font-size: 14px; font-weight: 800;
+  cursor: pointer; margin-top: 8px; letter-spacing: 0.05em;
+}
+.tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-right: 4px; }
+.tag-green { background: rgba(122,184,122,0.2); color: #7ab87a; }
+.tag-red { background: rgba(201,112,112,0.2); color: #c97070; }
+.update-date { font-size: 11px; color: var(--text3); font-family: var(--mono); text-align: center; margin: 8px 0; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; position: relative; }
+.divider::before { content: '◇'; position: absolute; left: 50%; top: -8px; transform: translateX(-50%); font-size: 10px; color: var(--accent); background: var(--bg); padding: 0 6px; }
+</style>
+</head>
+<body>
+
+<!-- PAGE: DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="header">
+    <div class="header-label">Patrimoine Immobilier</div>
+    <h1>Dashboard</h1>
+    <div class="header-sub" id="last-update">Mise à jour: Avril 2026</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Valeur brute</div>
+      <div class="kpi-value blue" id="kpi-brut">—</div>
+      <div class="kpi-sub">estimée</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Endettement</div>
+      <div class="kpi-value red" id="kpi-dette">—</div>
+      <div class="kpi-sub">capital restant dû</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Valeur nette</div>
+      <div class="kpi-value green" id="kpi-net">—</div>
+      <div class="kpi-sub">hors impôt PV</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cash-flow net</div>
+      <div class="kpi-value gold" id="kpi-cf">—</div>
+      <div class="kpi-sub">mensuel locatif</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Portefeuille</div>
+    <div id="prop-list"></div>
+  </div>
+</div>
+
+<!-- PAGE: CRÉDITS -->
+<div class="page" id="page-credits">
+  <div class="header">
+    <div class="header-label">Financement</div>
+    <h1>Crédits</h1>
+    <div class="header-sub">Capital restant dû auto-calculé</div>
+  </div>
+  <div class="section">
+    <div class="section-title">Encours total</div>
+    <div class="kpi-grid" style="padding:0;margin-bottom:24px">
+      <div class="kpi">
+        <div class="kpi-label">Total dettes</div>
+        <div class="kpi-value red" id="credit-total-dette">—</div>
+        <div class="kpi-sub">aujourd'hui</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mensualités</div>
+        <div class="kpi-value gold" id="credit-total-mois">—</div>
+        <div class="kpi-sub">toutes banques</div>
+      </div>
+    </div>
+    <div id="credit-list"></div>
+  </div>
+</div>
+
+<!-- PAGE: PROJECTION -->
+<div class="page" id="page-projection">
+  <div class="header">
+    <div class="header-label">Simulation</div>
+    <h1>Projection</h1>
+    <div class="header-sub">Modélisation patrimoniale</div>
+  </div>
+  <div class="section">
+    <div class="proj-card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:16px">Hypothèses de croissance</div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span class="slider-name">Croissance annuelle</span>
+          <span class="slider-value" id="lbl-growth">3.0%</span>
+        </div>
+        <input type="range" id="sl-growth" min="0" max="10" step="0.5" value="3">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span class="slider-name">Horizon (années)</span>
+          <span class="slider-value" id="lbl-horizon">10 ans</span>
+        </div>
+        <input type="range" id="sl-horizon" min="1" max="20" step="1" value="10">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span class="slider-name">Inflation loyers</span>
+          <span class="slider-value" id="lbl-loyer">2.0%</span>
+        </div>
+        <input type="range" id="sl-loyer" min="0" max="5" step="0.5" value="2">
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px">Évolution du patrimoine net</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Hors impôt sur la plus-value</div>
+      <div class="proj-result" id="proj-table"></div>
+    </div>
+
+    <div class="proj-card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px">Valeur actuelle vs projetée</div>
+      <div id="proj-by-prop" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: CASH-FLOW -->
+<div class="page" id="page-cashflow">
+  <div class="header">
+    <div class="header-label">Revenus</div>
+    <h1>Cash-Flow</h1>
+    <div class="header-sub">Analyse locative mensuelle</div>
+  </div>
+  <div class="section">
+    <div class="section-title">Locatif (hors RP)</div>
+    <div id="cf-list"></div>
+    <div class="cf-total">
+      <div>
+        <div class="cf-total-lbl">Net mensuel</div>
+        <div style="font-size:11px;color:var(--text2)">Loyers HC - Échéances</div>
+      </div>
+      <div class="cf-total-val" id="cf-total-net">—</div>
+    </div>
+    <hr class="divider">
+    <div class="section-title">Éditer un loyer / charge</div>
+    <div id="cf-edit-list"></div>
+  </div>
+</div>
+
+<!-- PAGE: PARAMÈTRES -->
+<div class="page" id="page-params">
+  <div class="header">
+    <div class="header-label">Gestion</div>
+    <h1>Paramètres</h1>
+  </div>
+  <div class="section">
+    <button class="edit-btn" onclick="openAddProp()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Ajouter un bien
+    </button>
+    <div class="section-title">Mettre à jour l'encours</div>
+    <div id="update-encours-list"></div>
+    <hr class="divider">
+    <div class="section-title">Loyers & Charges</div>
+    <div id="update-loyer-list"></div>
+    <hr class="divider">
+    <div class="section-title">Valeur estimée</div>
+    <div id="update-valeur-list"></div>
+    <hr class="divider">
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">Version 1.0 · Données sauvegardées localement</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" onclick="showPage('credits',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    Crédits
+  </button>
+  <button class="nav-btn" onclick="showPage('projection',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+    Projection
+  </button>
+  <button class="nav-btn" onclick="showPage('cashflow',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Cash-Flow
+  </button>
+  <button class="nav-btn" onclick="showPage('params',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Paramètres
+  </button>
+</nav>
+
+<!-- MODAL ADD PROP -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <div class="modal-title">
+      Nouveau bien
+      <button class="modal-close" onclick="closeModal('modal-add')">✕</button>
+    </div>
+    <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" id="new-addr" placeholder="ex: 12 rue de la Paix, Paris"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Type</label><input class="form-input" id="new-type" placeholder="Studio, 2p..."></div>
+      <div class="form-group"><label class="form-label">Surface (m²)</label><input class="form-input" id="new-surf" type="number" placeholder="25"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Prix acquisition (€)</label><input class="form-input" id="new-acq" type="number" placeholder="200000"></div>
+      <div class="form-group"><label class="form-label">Travaux (€)</label><input class="form-input" id="new-trav" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Valeur actuelle (€)</label><input class="form-input" id="new-val" type="number" placeholder="250000"></div>
+      <div class="form-group"><label class="form-label">Encours crédit (€)</label><input class="form-input" id="new-enc" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Loyer HC (€)</label><input class="form-input" id="new-loyer" type="number" placeholder="800"></div>
+      <div class="form-group"><label class="form-label">Mensualité (€)</label><input class="form-input" id="new-mens" type="number" placeholder="700"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Objet</label>
+      <select class="form-input" id="new-obj">
+        <option value="loc">Investissement locatif</option>
+        <option value="rp">Résidence principale</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addProp()">Ajouter ce bien</button>
+  </div>
+</div>
+
+<!-- MODAL UPDATE ENCOURS -->
+<div class="modal-overlay" id="modal-encours">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-encours-title">Mise à jour encours</span>
+      <button class="modal-close" onclick="closeModal('modal-encours')">✕</button>
+    </div>
+    <div id="modal-encours-content"></div>
+    <button class="btn-primary" onclick="saveEncours()">Sauvegarder</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// TABLEAUX D'AMORTISSEMENT COMPLETS
+// ============================================================
+
+// Fonction pour interpoler le capital restant dû à une date donnée
+function getCapitalAt(schedule, targetDate) {
+  const target = new Date(targetDate);
+  for (let i = 0; i < schedule.length; i++) {
+    const d = new Date(schedule[i].date);
+    if (d >= target) {
+      return schedule[i].capital;
+    }
+  }
+  return 0;
+}
+
+// Génération des tableaux d'amortissement à partir des données PDF
+
+// GINOUX 1 - CIC 00031424501 - 200k€ / 1.40% / fin 09/2039 / encours 127622.94 au 10/04/2026
+function buildGinoux1() {
+  const rows = [];
+  const data = [
+    ["10/04/2026",127622.94],["10/05/2026",126770.05],["10/06/2026",125916.17],["10/07/2026",125061.29],
+    ["10/08/2026",124205.41],["10/09/2026",123348.54],["10/10/2026",122490.67],["10/11/2026",121631.80],
+    ["10/12/2026",120771.92],["10/01/2027",119911.04],["10/02/2027",119194.72],["10/03/2027",118477.56],
+    ["10/04/2027",117759.56],["10/05/2027",117040.73],["10/06/2027",116321.06],["10/07/2027",115600.55],
+    ["10/08/2027",114879.20],["10/09/2027",114157.01],["10/10/2027",113433.97],["10/11/2027",112710.09],
+    ["10/12/2027",111985.37],["10/01/2028",111259.80],["10/02/2028",110533.38],["10/03/2028",109806.12],
+    ["10/04/2028",109078.01],["10/05/2028",108349.05],["10/06/2028",107619.24],["10/07/2028",106888.58],
+    ["10/08/2028",106157.06],["10/09/2028",105424.69],["10/10/2028",104691.47],["10/11/2028",103957.39],
+    ["10/12/2028",103222.45],["10/01/2029",102486.66],["10/02/2029",101750.01],["10/03/2029",101012.50],
+    ["10/04/2029",100274.13],["10/05/2029",99534.90],["10/06/2029",98794.80],["10/07/2029",98053.84],
+    ["10/08/2029",97312.02],["10/09/2029",96569.33],["10/10/2029",95825.77],["10/11/2029",95081.35],
+    ["10/12/2029",94336.06],["10/01/2030",93589.90],["10/02/2030",92842.87],["10/03/2030",92094.97],
+    ["10/04/2030",91346.19],["10/05/2030",90596.54],["10/06/2030",89846.02],["10/07/2030",89094.62],
+    ["10/08/2030",88342.34],["10/09/2030",87589.19],["10/10/2030",86835.16],["10/11/2030",86080.25],
+    ["10/12/2030",85324.46],["10/01/2031",84567.79],["10/02/2031",83810.23],["10/03/2031",83051.79],
+    ["10/04/2031",82292.46],["10/05/2031",81532.25],["10/06/2031",80771.15],["10/07/2031",80009.16],
+    ["10/08/2031",79246.28],["10/09/2031",78482.51],["10/10/2031",77717.85],["10/11/2031",76952.30],
+    ["10/12/2031",76185.86],["10/01/2032",75418.52],["10/02/2032",74650.29],["10/03/2032",73881.16],
+    ["10/04/2032",73111.13],["10/05/2032",72340.21],["10/06/2032",71568.39],["10/07/2032",70795.67],
+    ["10/08/2032",70022.04],["10/09/2032",69247.51],["10/10/2032",68472.08],["10/11/2032",67695.74],
+    ["10/12/2032",66918.50],["10/01/2033",66140.35],["10/02/2033",65361.29],["10/03/2033",64581.32],
+    ["10/04/2033",63800.44],["10/05/2033",63018.65],["10/06/2033",62235.95],["10/07/2033",61452.34],
+    ["10/08/2033",60667.81],["10/09/2033",59882.37],["10/10/2033",59096.01],["10/11/2033",58308.74],
+    ["10/12/2033",57520.55],["10/01/2034",56731.44],["10/02/2034",55941.41],["10/03/2034",55150.45],
+    ["10/04/2034",54358.57],["10/05/2034",53565.77],["10/06/2034",52772.04],["10/07/2034",51977.39],
+    ["10/08/2034",51181.81],["10/09/2034",50385.30],["10/10/2034",49587.86],["10/11/2034",48789.49],
+    ["10/12/2034",47990.19],["10/01/2035",47189.96],["10/02/2035",46388.79],["10/03/2035",45586.69],
+    ["10/04/2035",44783.65],["10/05/2035",43979.68],["10/06/2035",43174.77],["10/07/2035",42368.92],
+    ["10/08/2035",41562.13],["10/09/2035",40754.40],["10/10/2035",39945.73],["10/11/2035",39136.11],
+    ["10/12/2035",38325.55],["10/01/2036",37514.04],["10/02/2036",36701.59],["10/03/2036",35888.19],
+    ["10/04/2036",35073.84],["10/05/2036",34258.54],["10/06/2036",33442.29],["10/07/2036",32625.09],
+    ["10/08/2036",31806.93],["10/09/2036",30987.82],["10/10/2036",30167.75],["10/11/2036",29346.73],
+    ["10/12/2036",28524.75],["10/01/2037",27701.81],["10/02/2037",26877.91],["10/03/2037",26053.05],
+    ["10/04/2037",25227.23],["10/05/2037",24400.44],["10/06/2037",23572.69],["10/07/2037",22743.97],
+    ["10/08/2037",21914.28],["10/09/2037",21083.63],["10/10/2037",20252.01],["10/11/2037",19419.42],
+    ["10/12/2037",18585.86],["10/01/2038",17751.32],["10/02/2038",16915.81],["10/03/2038",16079.33],
+    ["10/04/2038",15241.87],["10/05/2038",14403.43],["10/06/2038",13564.01],["10/07/2038",12723.61],
+    ["10/08/2038",11882.23],["10/09/2038",11039.87],["10/10/2038",10196.53],["10/11/2038",9352.21],
+    ["10/12/2038",8506.90],["10/01/2039",7660.60],["10/02/2039",6813.32],["10/03/2039",5965.05],
+    ["10/04/2039",5115.79],["10/05/2039",4265.54],["10/06/2039",3414.30],["10/07/2039",2562.06],
+    ["10/08/2039",1708.83],["10/09/2039",0]
+  ];
+  return data.map(r => ({ date: r[0], capital: r[1] }));
+}
+
+// GINOUX 2 - CIC 00031424509 - 39876€ / 3.50% / fin 12/2039 / encours 36892.34
+function buildGinoux2() {
+  // Calcul amortissement depuis données disponibles
+  let capital = 36892.34;
+  const rate = 3.5/100/12;
+  const n = 165; // échéances restantes
+  const payment = 289.36;
+  const rows = [];
+  let d = new Date(2026, 3, 10); // 10/04/2026
+  for (let i = 0; i < n; i++) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: Math.max(0, Math.round(capital*100)/100) });
+    const interest = capital * rate;
+    const amort = payment - interest - 5.46;
+    capital -= amort;
+    d.setMonth(d.getMonth()+1);
+  }
+  rows.push({ date: '10/12/2039', capital: 0 });
+  return rows;
+}
+
+// GINOUX 3 - CIC 00031424511 - 33423€ / 2.95% / fin 11/2034 / encours 32336.65
+function buildGinoux3() {
+  let capital = 32336.65;
+  const rate = 2.95/100/12;
+  const n = 104;
+  const payment = 355.04;
+  const rows = [];
+  let d = new Date(2026, 3, 10);
+  for (let i = 0; i < n; i++) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: Math.max(0, Math.round(capital*100)/100) });
+    const interest = capital * rate;
+    const amort = payment - interest - 2.61;
+    capital -= amort;
+    d.setMonth(d.getMonth()+1);
+  }
+  rows.push({ date: '10/11/2034', capital: 0 });
+  return rows;
+}
+
+// TRAVERSIÈRE - CIC 00031424305 - 152500€ / 1.40% / fin 06/2042 / encours 127059.06
+function buildTraversiere() {
+  const data = [
+    ["10/04/2026",127059.06],["10/05/2026",126478.41],["10/06/2026",125897.08],["10/07/2026",125315.07],
+    ["10/08/2026",124732.38],["10/09/2026",124149.01],["10/10/2026",123564.96],["10/11/2026",122980.23],
+    ["10/12/2026",122394.82],["10/01/2027",121808.72],["10/02/2027",121221.94],["10/03/2027",120634.48],
+    ["10/04/2027",120046.33],["10/05/2027",119457.49],["10/06/2027",118867.97],["10/07/2027",118277.76],
+    ["10/08/2027",117686.86],["10/09/2027",117095.27],["10/10/2027",116502.99],["10/11/2027",115910.02],
+    ["10/12/2027",115316.36],["10/01/2028",114722.01],["10/02/2028",114126.96],["10/03/2028",113531.22],
+    ["10/04/2028",112934.78],["10/05/2028",112337.65],["10/06/2028",111739.82],["10/07/2028",111141.29],
+    ["10/08/2028",110542.06],["10/09/2028",109942.14],["10/10/2028",109341.52],["10/11/2028",108740.20],
+    ["10/12/2028",108138.17],["10/01/2029",107535.44],["10/02/2029",106932.01],["10/03/2029",106327.87],
+    ["10/04/2029",105723.03],["10/05/2029",105117.48],["10/06/2029",104511.23],["10/07/2029",103904.27],
+    ["10/08/2029",103296.60],["10/09/2029",102688.22],["10/10/2029",102079.13],["10/11/2029",101469.33],
+    ["10/12/2029",100858.82],["10/01/2030",100247.60],["10/02/2030",99635.67],["10/03/2030",99023.02],
+    ["10/04/2030",98409.66],["10/05/2030",97795.58],["10/06/2030",97180.78],["10/07/2030",96565.27],
+    ["10/08/2030",95949.04],["10/09/2030",95332.09],["10/10/2030",94714.42],["10/11/2030",94096.03],
+    ["10/12/2030",93476.92],["10/01/2031",92857.09],["10/02/2031",92236.53],["10/03/2031",91615.25],
+    ["10/04/2031",90993.24],["10/05/2031",90370.51],["10/06/2031",89747.05],["10/07/2031",89122.86],
+    ["10/08/2031",88497.95],["10/09/2031",87872.31],["10/10/2031",87245.94],["10/11/2031",86618.84],
+    ["10/12/2031",85991.01],["10/01/2032",85362.44],["10/02/2032",84733.14],["10/03/2032",84103.11],
+    ["10/04/2032",83472.34],["10/05/2032",82840.83],["10/06/2032",82208.59],["10/07/2032",81575.61],
+    ["10/08/2032",80941.89],["10/09/2032",80307.43],["10/10/2032",79672.23],["10/11/2032",79036.29],
+    ["10/12/2032",78399.61],["10/01/2033",77762.19],["10/02/2033",77124.02],["10/03/2033",76485.11],
+    ["10/04/2033",75845.45],["10/05/2033",75205.05],["10/06/2033",74563.90],["10/07/2033",73922.00],
+    ["10/08/2033",73279.35],["10/09/2033",72635.95],["10/10/2033",71991.80],["10/11/2033",71346.90],
+    ["10/12/2033",70701.25],["10/01/2034",70054.84],["10/02/2034",69407.68],["10/03/2034",68759.77],
+    ["10/04/2034",68111.10],["10/05/2034",67461.67],["10/06/2034",66811.49],["10/07/2034",66160.55],
+    ["10/08/2034",65508.85],["10/09/2034",64856.39],["10/10/2034",64203.17],["10/11/2034",63549.18],
+    ["10/12/2034",62894.43],["10/01/2035",62238.92],["10/02/2035",61582.64],["10/03/2035",60925.60],
+    ["10/04/2035",60267.79],["10/05/2035",59609.21],["10/06/2035",58949.86],["10/07/2035",58289.74],
+    ["10/08/2035",57628.85],["10/09/2035",56967.19],["10/10/2035",56304.76],["10/11/2035",55641.56],
+    ["10/12/2035",54977.59],["10/01/2036",54312.84],["10/02/2036",53647.31],["10/03/2036",52981.01],
+    ["10/04/2036",52313.93],["10/05/2036",51646.07],["10/06/2036",50977.43],["10/07/2036",50308.01],
+    ["10/08/2036",49637.81],["10/09/2036",48966.83],["10/10/2036",48295.07],["10/11/2036",47622.52],
+    ["10/12/2036",46949.19],["10/01/2037",46275.07],["10/02/2037",45600.17],["10/03/2037",44924.48],
+    ["10/04/2037",44248.00],["10/05/2037",43570.73],["10/06/2037",42892.67],["10/07/2037",42213.82],
+    ["10/08/2037",41534.18],["10/09/2037",40853.75],["10/10/2037",40172.52],["10/11/2037",39490.50],
+    ["10/12/2037",38807.68],["10/01/2038",38124.07],["10/02/2038",37439.66],["10/03/2038",36754.45],
+    ["10/04/2038",36068.44],["10/05/2038",35381.63],["10/06/2038",34694.02],["10/07/2038",34005.61],
+    ["10/08/2038",33316.39],["10/09/2038",32626.37],["10/10/2038",31935.54],["10/11/2038",31243.91],
+    ["10/12/2038",30551.47],["10/01/2039",29858.22],["10/02/2039",29164.16],["10/03/2039",28469.29],
+    ["10/04/2039",27773.61],["10/05/2039",27077.12],["10/06/2039",26379.82],["10/07/2039",25681.71],
+    ["10/08/2039",24982.78],["10/09/2039",24283.04],["10/10/2039",23582.48],["10/11/2039",22881.10],
+    ["10/12/2039",22178.90],["10/01/2040",21475.89],["10/02/2040",20772.06],["10/03/2040",20067.40],
+    ["10/04/2040",19361.92],["10/05/2040",18655.62],["10/06/2040",17948.49],["10/07/2040",17240.54],
+    ["10/08/2040",16531.76],["10/09/2040",15822.16],["10/10/2040",15111.73],["10/11/2040",14400.47],
+    ["10/12/2040",13688.38],["10/01/2041",12975.46],["10/02/2041",12261.71],["10/03/2041",11547.13],
+    ["10/04/2041",10831.71],["10/05/2041",10115.46],["10/06/2041",9398.37],["10/07/2041",8680.44],
+    ["10/08/2041",7961.68],["10/09/2041",7242.08],["10/10/2041",6521.64],["10/11/2041",5800.36],
+    ["10/12/2041",5078.24],["10/01/2042",4355.27],["10/02/2042",3631.46],["10/03/2042",2906.81],
+    ["10/04/2042",2181.31],["10/05/2042",1454.96],["10/06/2042",0]
+  ];
+  return data.map(r => ({ date: r[0], capital: r[1] }));
+}
+
+// LONGS PRÉS - LCL 50057295ISRR11AH - 150000€ / 1.20% / fin 03/2039 / encours ~101539
+function buildLongsPres() {
+  const sched = [
+    ["05/04/2026",100937.56],["05/05/2026",100335.19],["05/06/2026",99732.22],["05/07/2026",99128.64],
+    ["05/08/2026",98524.46],["05/09/2026",97919.67],["05/10/2026",97314.28],["05/11/2026",96708.28],
+    ["05/12/2026",96101.68],["05/01/2027",95494.47],["05/02/2027",94886.65],["05/03/2027",94278.23],
+    ["05/04/2027",93669.20],["05/05/2027",93059.56],["05/06/2027",92449.31],["05/07/2027",91838.45],
+    ["05/08/2027",91226.98],["05/09/2027",90614.90],["05/10/2027",90002.20],["05/11/2027",89388.89],
+    ["05/12/2027",88774.97],["05/01/2028",88160.43],["05/02/2028",87545.28],["05/03/2028",86929.52],
+    ["05/04/2028",86313.14],["05/05/2028",85696.14],["05/06/2028",85078.53],["05/07/2028",84460.30],
+    ["05/08/2028",83841.45],["05/09/2028",83221.98],["05/10/2028",82601.89],["05/11/2028",81981.18],
+    ["05/12/2028",81359.85],["05/01/2029",80737.90],["05/02/2029",80115.33],["05/03/2029",79492.14],
+    ["05/04/2029",78868.32],["05/05/2029",78243.88],["05/06/2029",77618.81],["05/07/2029",76993.12],
+    ["05/08/2029",76366.80],["05/09/2029",75739.86],["05/10/2029",75112.29],["05/11/2029",74484.09],
+    ["05/12/2029",73855.26],["05/01/2030",73225.81],["05/02/2030",72595.73],["05/03/2030",71965.02],
+    ["05/04/2030",71333.68],["05/05/2030",70701.70],["05/06/2030",70069.09],["05/07/2030",69435.85],
+    ["05/08/2030",68801.98],["05/09/2030",68167.47],["05/10/2030",67532.33],["05/11/2030",66896.55],
+    ["05/12/2030",66260.14],["05/01/2031",65623.09],["05/02/2031",64985.40],["05/03/2031",64347.08],
+    ["05/04/2031",63708.12],["05/05/2031",63068.52],["05/06/2031",62428.28],["05/07/2031",61787.40],
+    ["05/08/2031",61145.88],["05/09/2031",60503.72],["05/10/2031",59860.91],["05/11/2031",59217.46],
+    ["05/12/2031",58573.37],["05/01/2032",57928.63],["05/02/2032",57283.25],["05/03/2032",56637.22],
+    ["05/04/2032",55990.55],["05/05/2032",55343.23],["05/06/2032",54695.26],["05/07/2032",54046.65],
+    ["05/08/2032",53397.39],["05/09/2032",52747.48],["05/10/2032",52096.92],["05/11/2032",51445.71],
+    ["05/12/2032",50793.85],["05/01/2033",50141.33],["05/02/2033",49488.16],["05/03/2033",48834.34],
+    ["05/04/2033",48179.86],["05/05/2033",47524.73],["05/06/2033",46868.94],["05/07/2033",46212.50],
+    ["05/08/2033",45555.40],["05/09/2033",44897.65],["05/10/2033",44239.24],["05/11/2033",43580.17],
+    ["05/12/2033",42920.44],["05/01/2034",42260.05],["05/02/2034",41599.00],["05/03/2034",40937.29],
+    ["05/04/2034",40274.92],["05/05/2034",39611.88],["05/06/2034",38948.18],["05/07/2034",38283.82],
+    ["05/08/2034",37618.79],["05/09/2034",36953.10],["05/10/2034",36286.74],["05/11/2034",35619.72],
+    ["05/12/2034",34952.03],["05/01/2035",34283.67],["05/02/2035",33614.64],["05/03/2035",32944.94],
+    ["05/04/2035",32274.57],["05/05/2035",31603.53],["05/06/2035",30931.82],["05/07/2035",30259.44],
+    ["05/08/2035",29586.39],["05/09/2035",28912.67],["05/10/2035",28238.27],["05/11/2035",27563.20],
+    ["05/12/2035",26887.45],["05/01/2036",26211.03],["05/02/2036",25533.93],["05/03/2036",24856.15],
+    ["05/04/2036",24177.70],["05/05/2036",23498.57],["05/06/2036",22818.76],["05/07/2036",22138.27],
+    ["05/08/2036",21457.10],["05/09/2036",20775.25],["05/10/2036",20092.72],["05/11/2036",19409.50],
+    ["05/12/2036",18725.60],["05/01/2037",18041.02],["05/02/2037",17355.75],["05/03/2037",16669.80],
+    ["05/04/2037",15983.16],["05/05/2037",15295.83],["05/06/2037",14607.82],["05/07/2037",13919.12],
+    ["05/08/2037",13229.73],["05/09/2037",12539.65],["05/10/2037",11848.88],["05/11/2037",11157.42],
+    ["05/12/2037",10465.27],["05/01/2038",9772.43],["05/02/2038",9078.89],["05/03/2038",8384.66],
+    ["05/04/2038",7689.73],["05/05/2038",6994.11],["05/06/2038",6297.79],["05/07/2038",5600.78],
+    ["05/08/2038",4903.07],["05/09/2038",4204.66],["05/10/2038",3505.55],["05/11/2038",2805.75],
+    ["05/12/2038",2105.25],["05/01/2039",1404.05],["05/02/2039",702.14],["05/03/2039",0]
+  ];
+  return sched.map(r => ({ date: r[0], capital: r[1] }));
+}
+
+// 13 BILLANCOURT - CIC 00031424505 - 1490000€ / 1.25% / fin 01/2045 / encours 1007242.43
+function buildBillancourt13_1() {
+  let capital = 1007242.43;
+  const rate = 1.25/100/12;
+  const payment = 5004.30;
+  const rows = [];
+  let d = new Date(2026, 3, 10);
+  const end = new Date(2045, 0, 10);
+  while (d <= end) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: Math.max(0, Math.round(capital*100)/100) });
+    const interest = capital * rate;
+    const amort = payment - interest;
+    capital -= amort;
+    d.setMonth(d.getMonth()+1);
+  }
+  return rows;
+}
+
+// 13 BILLANCOURT 2 - CIC 00031424506 - 209000€ / 1.35% / fin 08/2040 / encours 156209.11
+function buildBillancourt13_2() {
+  let capital = 156209.11;
+  const rate = 1.35/100/12;
+  const payment = 994.17;
+  const rows = [];
+  let d = new Date(2026, 3, 10);
+  const end = new Date(2040, 7, 10);
+  while (d <= end) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: Math.max(0, Math.round(capital*100)/100) });
+    const interest = capital * rate;
+    const amort = payment - interest;
+    capital -= amort;
+    d.setMonth(d.getMonth()+1);
+  }
+  return rows;
+}
+
+// 153 BILLANCOURT - CA 00004324582 - 340000€ / 2.91% / fin 02/2046 (différé) / encours 340000 (différé intérêts seuls)
+function buildBillancourt153() {
+  // Différé total jusqu'à 05/02/2028 (24 mois), puis amortissement 216 mois
+  let capital = 340000;
+  const rate = 2.91/100/12;
+  const rows = [];
+  let d = new Date(2026, 2, 5); // 05/03/2026 (déjà payé)
+  d = new Date(2026, 3, 5); // 05/04/2026
+  // Phase différée: 24 mois jusqu'au 05/02/2028
+  for (let i = 0; i < 24; i++) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: capital });
+    d.setMonth(d.getMonth()+1);
+  }
+  // Phase amortissement: 216 mois
+  const n = 216;
+  const monthly = capital * rate * Math.pow(1+rate,n) / (Math.pow(1+rate,n)-1);
+  for (let i = 0; i < n; i++) {
+    const m = d.getMonth()+1;
+    const y = d.getFullYear();
+    rows.push({ date: `${String(d.getDate()).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, capital: Math.max(0, Math.round(capital*100)/100) });
+    const interest = capital * rate;
+    const amort = monthly - interest;
+    capital -= amort;
+    d.setMonth(d.getMonth()+1);
+  }
+  return rows;
+}
+
+// CHÂTEAU (50%) - CA 00003304294 - 20000€ / 3.83% / fin 02/2033 / encours ~14626.80
+function buildChateau() {
+  const sched = [
+    ["05/04/2026",14472.60],["05/05/2026",14317.91],["05/06/2026",14162.73],["05/07/2026",14007.05],
+    ["05/08/2026",13850.88],["05/09/2026",13694.21],["05/10/2026",13537.04],["05/11/2026",13379.37],
+    ["05/12/2026",13221.19],["05/01/2027",13062.51],["05/02/2027",12903.32],["05/03/2027",12743.62],
+    ["05/04/2027",12583.41],["05/05/2027",12422.69],["05/06/2027",12261.46],["05/07/2027",12099.71],
+    ["05/08/2027",11937.45],["05/09/2027",11774.67],["05/10/2027",11611.37],["05/11/2027",11447.55],
+    ["05/12/2027",11283.21],["05/01/2028",11118.34],["05/02/2028",10952.95],["05/03/2028",10787.03],
+    ["05/04/2028",10620.58],["05/05/2028",10453.60],["05/06/2028",10286.08],["05/07/2028",10118.03],
+    ["05/08/2028",9949.44],["05/09/2028",9780.32],["05/10/2028",9610.66],["05/11/2028",9440.45],
+    ["05/12/2028",9269.70],["05/01/2029",9098.41],["05/02/2029",8926.57],["05/03/2029",8754.18],
+    ["05/04/2029",8581.24],["05/05/2029",8407.75],["05/06/2029",8233.70],["05/07/2029",8059.10],
+    ["05/08/2029",7883.94],["05/09/2029",7708.22],["05/10/2029",7531.94],["05/11/2029",7355.10],
+    ["05/12/2029",7177.70],["05/01/2030",6999.73],["05/02/2030",6821.19],["05/03/2030",6642.08],
+    ["05/04/2030",6462.40],["05/05/2030",6282.15],["05/06/2030",6101.32],["05/07/2030",5919.91],
+    ["05/08/2030",5737.92],["05/09/2030",5555.35],["05/10/2030",5372.20],["05/11/2030",5188.47],
+    ["05/12/2030",5004.15],["05/01/2031",4819.24],["05/02/2031",4633.74],["05/03/2031",4447.65],
+    ["05/04/2031",4260.97],["05/05/2031",4073.69],["05/06/2031",3885.81],["05/07/2031",3697.33],
+    ["05/08/2031",3508.25],["05/09/2031",3318.57],["05/10/2031",3128.28],["05/11/2031",2937.38],
+    ["05/12/2031",2745.88],["05/01/2032",2553.76],["05/02/2032",2361.03],["05/03/2032",2167.69],
+    ["05/04/2032",1973.73],["05/05/2032",1779.15],["05/06/2032",1583.95],["05/07/2032",1388.13],
+    ["05/08/2032",1191.68],["05/09/2032",994.60],["05/10/2032",796.89],["05/11/2032",598.55],
+    ["05/12/2032",399.58],["05/01/2033",199.98],["05/02/2033",0]
+  ];
+  return sched.map(r => ({ date: r[0], capital: r[1] }));
+}
+
+// ============================================================
+// DATA MODEL
+// ============================================================
+
+const TODAY = new Date();
+const TODAY_STR = `${String(TODAY.getDate()).padStart(2,'0')}/${String(TODAY.getMonth()+1).padStart(2,'0')}/${TODAY.getFullYear()}`;
+
+// Crédits par bien
+const CREDITS_DB = {
+  ginoux: [
+    { id: 'g1', nom: 'CIC Immo Modulable', ref: '...01', initial: 200000, taux: 1.40, echeance: 1015.87, finDate: '09/2039', schedule: null },
+    { id: 'g2', nom: 'CIC Immo Modulable', ref: '...09', initial: 39876, taux: 3.50, echeance: 289.36, finDate: '12/2039', schedule: null },
+    { id: 'g3', nom: 'Prêt Conventionné', ref: '...11', initial: 33423, taux: 2.95, echeance: 355.04, finDate: '11/2034', schedule: null },
+  ],
+  traversiere: [
+    { id: 't1', nom: 'CIC Immo Modulable', ref: '...05', initial: 152500, taux: 1.40, echeance: 747.71, finDate: '06/2042', schedule: null },
+  ],
+  longspres: [
+    { id: 'lp1', nom: 'LCL Solution Immo', ref: '50057295', initial: 150000, taux: 1.20, echeance: 703.31, finDate: '03/2039', schedule: null },
+  ],
+  billancourt13: [
+    { id: 'b1', nom: 'CIC Immo Modulable', ref: '...05', initial: 1490000, taux: 1.25, echeance: 5004.30, finDate: '01/2045', schedule: null },
+    { id: 'b2', nom: 'CIC Immo Modulable', ref: '...06', initial: 209000, taux: 1.35, echeance: 994.17, finDate: '08/2040', schedule: null },
+  ],
+  billancourt153: [
+    { id: 'b153', nom: 'CA Île-de-France', ref: '...82', initial: 340000, taux: 2.91, echeance: 824.50, finDate: '02/2046', schedule: null, differe: true },
+  ],
+  chateau: [
+    { id: 'ch1', nom: 'CA Île-de-France', ref: '00003304294', initial: 20000, taux: 3.83, echeance: 200.88, finDate: '02/2033', schedule: null },
+  ],
+};
+
+// Initialise les schedules
+CREDITS_DB.ginoux[0].schedule = buildGinoux1();
+CREDITS_DB.ginoux[1].schedule = buildGinoux2();
+CREDITS_DB.ginoux[2].schedule = buildGinoux3();
+CREDITS_DB.traversiere[0].schedule = buildTraversiere();
+CREDITS_DB.longspres[0].schedule = buildLongsPres();
+CREDITS_DB.billancourt13[0].schedule = buildBillancourt13_1();
+CREDITS_DB.billancourt13[1].schedule = buildBillancourt13_2();
+CREDITS_DB.billancourt153[0].schedule = buildBillancourt153();
+CREDITS_DB.chateau[0].schedule = buildChateau();
+
+// Calcul encours actuel depuis schedule
+function getCurrentEncours(credit) {
+  // Utilise l'override manuel si présent
+  const key = 'enc_' + credit.id;
+  const saved = localStorage.getItem(key);
+  if (saved) return parseFloat(saved);
+  // Sinon calcule depuis le tableau
+  if (credit.schedule && credit.schedule.length > 0) {
+    const now = new Date();
+    for (let i = 0; i < credit.schedule.length; i++) {
+      const parts = credit.schedule[i].date.split('/');
+      const d = new Date(parseInt(parts[2]), parseInt(parts[1])-1, parseInt(parts[0]));
+      if (d >= now) return credit.schedule[i].capital;
+    }
+    return 0;
+  }
+  return 0;
+}
+
+function getEncourstAtDate(credit, date) {
+  if (!credit.schedule || credit.schedule.length === 0) return 0;
+  const target = typeof date === 'string' ? parseDate(date) : date;
+  for (let i = 0; i < credit.schedule.length; i++) {
+    const d = parseDate(credit.schedule[i].date);
+    if (d >= target) return credit.schedule[i].capital;
+  }
+  return 0;
+}
+
+function parseDate(str) {
+  const parts = str.split('/');
+  if (parts.length === 3) return new Date(parseInt(parts[2]), parseInt(parts[1])-1, parseInt(parts[0]));
+  return new Date();
+}
+
+// BIENS IMMOBILIERS
+let BIENS = [
+  {
+    id: 'rp',
+    num: 1,
+    adresse: '13 rue de Billancourt',
+    ville: 'Boulogne',
+    objet: 'rp',
+    type: '5 pièces',
+    surface: 186,
+    acqDate: '01/10/2019',
+    prixAcq: 1760000,
+    travaux: 240000,
+    valeurBrute: 2400000,
+    loyer: 0,
+    charges: 0,
+    mensualite: 5004.30 + 994.17 + 172 + 35,
+    credits: ['b1','b2'],
+    creditGroup: 'billancourt13',
+    dpe: null,
+    locataire: null,
+    bail: null,
+  },
+  {
+    id: 'ginoux',
+    num: 2,
+    adresse: '17 rue Ginoux',
+    ville: 'Paris 15ème',
+    objet: 'loc',
+    type: 'Studio',
+    surface: 23.9,
+    acqDate: '28/04/2017',
+    prixAcq: 200000,
+    travaux: 76500,
+    valeurBrute: 320000,
+    loyer: 370,
+    charges: 1200,
+    mensualite: 1015.87 + 289.36 + 355.04,
+    credits: ['g1','g2','g3'],
+    creditGroup: 'ginoux',
+    dpe: 'D',
+    locataire: null,
+    bail: 'Meublé',
+  },
+  {
+    id: 'longspres',
+    num: 3,
+    adresse: '19 bis rue des Longs Prés',
+    ville: 'Boulogne',
+    objet: 'loc',
+    type: 'Studio',
+    surface: 16.46,
+    acqDate: '15/01/2019',
+    prixAcq: 130000,
+    travaux: 10000,
+    valeurBrute: 180000,
+    loyer: 175.15 + 8.31,
+    charges: 795,
+    mensualite: 703.31,
+    credits: ['lp1'],
+    creditGroup: 'longspres',
+    dpe: null,
+    locataire: 'M. Gaël Unvoas',
+    bail: 'Meublé',
+  },
+  {
+    id: 'traversiere',
+    num: 4,
+    adresse: '8 ter rue Traversière',
+    ville: 'Boulogne',
+    objet: 'loc',
+    type: 'Studio',
+    surface: 22.8,
+    acqDate: '14/06/2022',
+    prixAcq: 152500,
+    travaux: 0,
+    valeurBrute: 180000,
+    loyer: 450,
+    charges: 635,
+    mensualite: 747.71,
+    credits: ['t1'],
+    creditGroup: 'traversiere',
+    dpe: 'F',
+    locataire: 'Mme Nadia Boudina',
+    bail: 'Vide',
+  },
+  {
+    id: 'billancourt153',
+    num: 5,
+    adresse: '153 rue de Billancourt',
+    ville: 'Boulogne',
+    objet: 'loc',
+    type: '2 pièces',
+    surface: 52.4,
+    acqDate: '20/02/2026',
+    prixAcq: 350000,
+    travaux: 30000,
+    valeurBrute: 450500, // 8500*53
+    loyer: 1700,
+    charges: 169*3,
+    mensualite: 824.50,
+    credits: ['b153'],
+    creditGroup: 'billancourt153',
+    dpe: 'E',
+    locataire: 'TBD',
+    bail: 'Vide',
+  },
+  {
+    id: 'chateau',
+    num: 6,
+    adresse: '68 rue du Château (50%)',
+    ville: 'Boulogne',
+    objet: 'loc',
+    type: 'Parking',
+    surface: null,
+    acqDate: '17/02/2023',
+    prixAcq: 18500,
+    travaux: 0,
+    valeurBrute: 20000,
+    loyer: 140/3/2,
+    charges: 85,
+    mensualite: 200.88/2,
+    credits: ['ch1'],
+    creditGroup: 'chateau',
+    dpe: null,
+    locataire: 'Josiane Nahon',
+    bail: 'Vide',
+  },
+];
+
+function loadData() {
+  const saved = localStorage.getItem('biens_v2');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      // Merge: preserve schedules
+      parsed.forEach(b => {
+        const existing = BIENS.find(x => x.id === b.id);
+        if (existing) {
+          Object.assign(existing, b);
+        } else {
+          BIENS.push(b);
+        }
+      });
+    } catch(e) {}
+  }
+}
+function saveData() {
+  localStorage.setItem('biens_v2', JSON.stringify(BIENS));
+}
+loadData();
+
+// Calcule l'endettement total d'un bien
+function getBienEndettement(bien) {
+  if (!bien.creditGroup || !CREDITS_DB[bien.creditGroup]) return 0;
+  return CREDITS_DB[bien.creditGroup].reduce((sum, c) => sum + getCurrentEncours(c), 0);
+}
+
+function getBienEndettementAt(bien, date) {
+  if (!bien.creditGroup || !CREDITS_DB[bien.creditGroup]) return 0;
+  return CREDITS_DB[bien.creditGroup].reduce((sum, c) => sum + getEncourstAtDate(c, date), 0);
+}
+
+function fmt(n, dec=0) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n) + ' €';
+}
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderPage(id);
+}
+function renderPage(id) {
+  if (id === 'dashboard') renderDashboard();
+  else if (id === 'credits') renderCredits();
+  else if (id === 'projection') renderProjection();
+  else if (id === 'cashflow') renderCashflow();
+  else if (id === 'params') renderParams();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const totalBrut = BIENS.reduce((s, b) => s + (b.valeurBrute || 0), 0);
+  const totalDette = BIENS.reduce((s, b) => s + getBienEndettement(b), 0);
+  const totalNet = totalBrut - totalDette;
+  const cfLoc = BIENS.filter(b => b.objet === 'loc').reduce((s, b) => {
+    return s + (b.loyer || 0) - (b.mensualite || 0);
+  }, 0);
+
+  document.getElementById('kpi-brut').textContent = fmt(totalBrut);
+  document.getElementById('kpi-dette').textContent = fmt(totalDette);
+  document.getElementById('kpi-net').textContent = fmt(totalNet);
+  const cfEl = document.getElementById('kpi-cf');
+  cfEl.textContent = fmt(cfLoc);
+  cfEl.className = 'kpi-value ' + (cfLoc >= 0 ? 'green' : 'red');
+
+  const list = document.getElementById('prop-list');
+  list.innerHTML = '';
+  BIENS.forEach(b => {
+    const enc = getBienEndettement(b);
+    const net = (b.valeurBrute || 0) - enc;
+    const isLoc = b.objet === 'loc';
+    const cf = isLoc ? (b.loyer || 0) - (b.mensualite || 0) : null;
+    const revient = (b.prixAcq || 0) + (b.travaux || 0);
+    const pv = (b.valeurBrute || 0) - revient;
+
+    const div = document.createElement('div');
+    div.className = 'prop-card';
+    div.innerHTML = `
+      <div class="prop-header" onclick="toggleDetail('detail-${b.id}')">
+        <div>
+          <div class="prop-badge ${b.objet === 'rp' ? 'badge-rp' : 'badge-loc'}">${b.objet === 'rp' ? 'Rés. Principale' : 'Locatif'}</div>
+          <div class="prop-addr">${b.adresse}</div>
+          <div class="prop-meta">${b.ville} · ${b.type}${b.surface ? ' · ' + b.surface + ' m²' : ''}</div>
+        </div>
+        <div class="prop-right">
+          <div class="prop-val">${fmt(b.valeurBrute)}</div>
+          <div class="prop-encours">−${fmt(enc)}</div>
+          ${isLoc && cf !== null ? `<div style="font-size:11px;margin-top:2px;color:${cf>=0?'var(--green)':'var(--red)'};">${cf>=0?'+':''}${fmt(cf)}/mois</div>` : ''}
+        </div>
+      </div>
+      <div class="prop-detail" id="detail-${b.id}">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Valeur nette</div>
+            <div class="detail-val ${net>=0?'green':'red'}">${fmt(net)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Prix de revient</div>
+            <div class="detail-val">${fmt(revient)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Plus-value latente</div>
+            <div class="detail-val ${pv>=0?'green':'red'}">${fmt(pv)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Endettement</div>
+            <div class="detail-val red">${fmt(enc)}</div>
+          </div>
+          ${isLoc ? `
+          <div class="detail-item">
+            <div class="detail-label">Loyer HC</div>
+            <div class="detail-val">${fmt(b.loyer)}/mois</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Mensualité</div>
+            <div class="detail-val">${fmt(b.mensualite, 0)}/mois</div>
+          </div>
+          ${b.loyer ? `
+          <div class="detail-item">
+            <div class="detail-label">Rendement revient</div>
+            <div class="detail-val gold">${((b.loyer*12)/revient*100).toFixed(2)}%</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Rendement valeur</div>
+            <div class="detail-val gold">${((b.loyer*12)/(b.valeurBrute||1)*100).toFixed(2)}%</div>
+          </div>` : ''}
+          ` : ''}
+          ${b.locataire ? `<div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Locataire</div><div class="detail-val" style="font-size:12px">${b.locataire}</div></div>` : ''}
+          ${b.dpe ? `<div class="detail-item"><div class="detail-label">DPE</div><div class="detail-val">${b.dpe}</div></div>` : ''}
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleDetail(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+// ============================================================
+// CREDITS
+// ============================================================
+function renderCredits() {
+  let totalDette = 0, totalMens = 0;
+  const list = document.getElementById('credit-list');
+  list.innerHTML = '';
+
+  BIENS.forEach(b => {
+    const credits = CREDITS_DB[b.creditGroup];
+    if (!credits || credits.length === 0) return;
+
+    credits.forEach(c => {
+      const enc = getCurrentEncours(c);
+      if (enc <= 0 && c.initial > 0) {
+        // Crédit terminé
+        return;
+      }
+      totalDette += enc;
+      totalMens += c.echeance;
+      const pct = Math.max(0, Math.min(100, (1 - enc / c.initial) * 100));
+
+      const div = document.createElement('div');
+      div.className = 'credit-card';
+      div.innerHTML = `
+        <div class="credit-top">
+          <div>
+            <div class="credit-name">${b.adresse}</div>
+            <div class="credit-bank">${c.nom} ${c.ref} · ${c.taux}%</div>
+          </div>
+          <div class="credit-amount">
+            <div class="credit-encours">${fmt(enc)}</div>
+            <div class="credit-fin">fin ${c.finDate}</div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="credit-stats">
+          <div class="credit-stat">
+            <div class="credit-stat-val">${fmtPct(pct)}</div>
+            <div class="credit-stat-lbl">Remboursé</div>
+          </div>
+          <div class="credit-stat">
+            <div class="credit-stat-val">${fmt(c.echeance, 0)}</div>
+            <div class="credit-stat-lbl">Mensualité</div>
+          </div>
+          <div class="credit-stat">
+            <div class="credit-stat-val">${fmtPct(c.taux)}</div>
+            <div class="credit-stat-lbl">Taux fixe</div>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  });
+
+  document.getElementById('credit-total-dette').textContent = fmt(totalDette);
+  document.getElementById('credit-total-mois').textContent = fmt(totalMens, 0);
+}
+
+// ============================================================
+// PROJECTION
+// ============================================================
+function renderProjection() {
+  const g = parseFloat(document.getElementById('sl-growth').value);
+  const h = parseInt(document.getElementById('sl-horizon').value);
+  const l = parseFloat(document.getElementById('sl-loyer').value);
+  document.getElementById('lbl-growth').textContent = g.toFixed(1) + '%';
+  document.getElementById('lbl-horizon').textContent = h + ' an' + (h>1?'s':'');
+  document.getElementById('lbl-loyer').textContent = l.toFixed(1) + '%';
+
+  const years = [];
+  const currentYear = new Date().getFullYear();
+  for (let y = currentYear; y <= currentYear + h; y += (h<=5?1:2)) {
+    years.push(y);
+  }
+  if (!years.includes(currentYear + h)) years.push(currentYear + h);
+
+  const tableEl = document.getElementById('proj-table');
+  tableEl.innerHTML = '';
+
+  years.forEach(yr => {
+    const projDate = new Date(yr, 5, 30);
+    const yearsFrom = yr - currentYear;
+    const valBrut = BIENS.reduce((s, b) => s + (b.valeurBrute||0) * Math.pow(1+g/100, yearsFrom), 0);
+    const dette = BIENS.reduce((s, b) => s + getBienEndettementAt(b, projDate), 0);
+    const net = valBrut - dette;
+    const row = document.createElement('div');
+    row.className = 'proj-year';
+    row.innerHTML = `
+      <div>
+        <div class="proj-year-lbl">${yr === currentYear ? 'Aujourd\'hui' : yr}</div>
+        <div class="proj-year-debt">${fmt(dette)} dettes</div>
+      </div>
+      <div style="text-align:right">
+        <div class="proj-year-val">${fmt(valBrut)} brut</div>
+        <div class="proj-year-net">${fmt(net)} net</div>
+      </div>
+    `;
+    tableEl.appendChild(row);
+  });
+
+  // Par bien — TOUS les biens y compris RP
+  const propEl = document.getElementById('proj-by-prop');
+  propEl.innerHTML = '';
+  BIENS.forEach(b => {
+    const yearsFrom = h;
+    const projDate = new Date(currentYear + h, 5, 30);
+    const valNow = b.valeurBrute || 0;
+    const valFut = valNow * Math.pow(1+g/100, yearsFrom);
+    const detteFut = getBienEndettementAt(b, projDate);
+    const netFut = valFut - detteFut;
+    const netNow = valNow - getBienEndettement(b);
+    const div = document.createElement('div');
+    div.style.cssText = 'background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;';
+    div.innerHTML = `
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">${b.adresse}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em">Aujourd'hui</div><div style="font-size:14px;font-weight:700;color:var(--accent)">${fmt(netNow)}</div></div>
+        <div><div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em">Dans ${h} ans</div><div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(netFut)}</div></div>
+      </div>
+    `;
+    propEl.appendChild(div);
+  });
+}
+
+document.getElementById('sl-growth').oninput = renderProjection;
+document.getElementById('sl-horizon').oninput = renderProjection;
+document.getElementById('sl-loyer').oninput = renderProjection;
+
+// ============================================================
+// CASHFLOW
+// ============================================================
+function renderCashflow() {
+  const list = document.getElementById('cf-list');
+  list.innerHTML = '';
+  const editList = document.getElementById('cf-edit-list');
+  editList.innerHTML = '';
+  let totalNet = 0;
+
+  BIENS.filter(b => b.objet === 'loc').forEach(b => {
+    const cf = (b.loyer || 0) - (b.mensualite || 0);
+    totalNet += cf;
+    const div = document.createElement('div');
+    div.className = 'cashflow-row';
+    div.innerHTML = `
+      <div>
+        <div class="cf-name">${b.adresse}</div>
+        <div class="cf-detail">${fmt(b.loyer)}/mois HC − ${fmt(b.mensualite, 0)}/mois crédit</div>
+      </div>
+      <div class="cf-val ${cf>=0?'pos':'neg'}">${cf>=0?'+':''}${fmt(cf, 0)}</div>
+    `;
+    list.appendChild(div);
+
+    // Edit inline dans cashflow
+    const editDiv = document.createElement('div');
+    editDiv.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px';
+    editDiv.innerHTML = `
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--accent)">${b.adresse}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label class="form-label">Charges CC (€/mois)</label>
+          <input class="form-input" style="padding:8px" type="number" value="${b.charges}" onchange="updateBien('${b.id}','charges',this.value)">
+        </div>
+        <div>
+          <label class="form-label">Loyer HC (€/mois)</label>
+          <input class="form-input" style="padding:8px" type="number" value="${b.loyer}" onchange="updateBien('${b.id}','loyer',this.value)">
+        </div>
+      </div>
+    `;
+    editList.appendChild(editDiv);
+  });
+
+  const totalEl = document.getElementById('cf-total-net');
+  totalEl.textContent = (totalNet >= 0 ? '+' : '') + fmt(totalNet, 0);
+  totalEl.className = 'cf-total-val ' + (totalNet >= 0 ? 'green' : 'red');
+}
+
+function updateBien(id, field, val) {
+  const b = BIENS.find(x => x.id === id);
+  if (b) { b[field] = parseFloat(val) || 0; saveData(); renderCashflow(); renderDashboard(); }
+}
+
+// ============================================================
+// PARAMS
+// ============================================================
+function renderParams() {
+  const enList = document.getElementById('update-encours-list');
+  enList.innerHTML = '';
+  const valList = document.getElementById('update-valeur-list');
+  valList.innerHTML = '';
+  const loyerList = document.getElementById('update-loyer-list');
+  loyerList.innerHTML = '';
+
+  BIENS.forEach(b => {
+    const credits = CREDITS_DB[b.creditGroup];
+    if (credits && credits.length > 0) {
+      const encDiv = document.createElement('div');
+      encDiv.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px';
+      let creditHtml = credits.map(c => {
+        const enc = getCurrentEncours(c);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div><div style="font-size:11px;font-weight:600">${c.nom} ${c.ref}</div><div style="font-size:10px;color:var(--text3)">${c.taux}% · fin ${c.finDate}</div></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:13px;color:var(--red);font-family:var(--mono)">${fmt(enc, 0)}</span>
+            <button onclick="editEncours('${c.id}')" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">✏️</button>
+          </div>
+        </div>`;
+      }).join('');
+      encDiv.innerHTML = `<div style="font-size:12px;font-weight:700">${b.adresse}</div>${creditHtml}`;
+      enList.appendChild(encDiv);
+    }
+
+    // Loyer & charges (biens locatifs)
+    if (b.objet === 'loc') {
+      const loyDiv = document.createElement('div');
+      loyDiv.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px';
+      loyDiv.innerHTML = `
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--accent)">${b.adresse} <span style="color:var(--text3);font-size:10px">${b.type}</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="form-label">Charges CC (€/mois)</label>
+            <input class="form-input" style="padding:8px;font-family:var(--mono);font-size:13px" type="number" step="0.01" value="${b.charges}"
+              onchange="updateBien('${b.id}','charges',this.value)">
+          </div>
+          <div>
+            <label class="form-label">Loyer HC (€/mois)</label>
+            <input class="form-input" style="padding:8px;font-family:var(--mono);font-size:13px" type="number" step="0.01" value="${b.loyer}"
+              onchange="updateBien('${b.id}','loyer',this.value)">
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text2);font-family:var(--mono)">
+          Net mensuel: <span style="color:${(b.loyer-b.mensualite)>=0?'var(--green)':'var(--red)'};font-weight:700">${fmt(b.loyer - b.mensualite, 0)}</span>
+        </div>
+      `;
+      loyerList.appendChild(loyDiv);
+    }
+
+    // Valeur
+    const valDiv = document.createElement('div');
+    valDiv.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px';
+    valDiv.innerHTML = `
+      <div><div style="font-size:12px;font-weight:700">${b.adresse}</div><div style="font-size:10px;color:var(--text3)">${b.type}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" value="${b.valeurBrute}" style="width:110px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text);font-family:var(--mono);font-size:12px" onchange="updateBien('${b.id}','valeurBrute',this.value)">
+        <span style="font-size:10px;color:var(--text3)">€</span>
+      </div>
+    `;
+    valList.appendChild(valDiv);
+  });
+}
+
+function editEncours(creditId) {
+  let credit = null;
+  let bien = null;
+  for (const key in CREDITS_DB) {
+    const c = CREDITS_DB[key].find(x => x.id === creditId);
+    if (c) { credit = c; break; }
+  }
+  if (!credit) return;
+  const enc = getCurrentEncours(credit);
+  const modal = document.getElementById('modal-encours');
+  document.getElementById('modal-encours-title').textContent = credit.nom + ' ' + credit.ref;
+  document.getElementById('modal-encours-content').innerHTML = `
+    <div class="form-group">
+      <label class="form-label">Capital restant dû (€)</label>
+      <input class="form-input" id="enc-input" type="number" value="${enc.toFixed(2)}" step="0.01">
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;font-family:var(--mono)">
+        Calculé automatiquement: ${fmt(enc, 2)}<br>
+        Laissez vide pour réutiliser le tableau d'amortissement
+      </div>
+    </div>
+    <input type="hidden" id="enc-credit-id" value="${creditId}">
+  `;
+  modal.classList.add('open');
+}
+
+function saveEncours() {
+  const id = document.getElementById('enc-credit-id').value;
+  const val = parseFloat(document.getElementById('enc-input').value);
+  if (!isNaN(val) && val >= 0) {
+    localStorage.setItem('enc_' + id, val.toString());
+  } else {
+    localStorage.removeItem('enc_' + id);
+  }
+  closeModal('modal-encours');
+  renderParams();
+  renderDashboard();
+  renderCredits();
+}
+
+function openAddProp() { document.getElementById('modal-add').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function addProp() {
+  const b = {
+    id: 'prop_' + Date.now(),
+    num: BIENS.length + 1,
+    adresse: document.getElementById('new-addr').value || 'Nouveau bien',
+    ville: '',
+    objet: document.getElementById('new-obj').value,
+    type: document.getElementById('new-type').value || '',
+    surface: parseFloat(document.getElementById('new-surf').value) || null,
+    acqDate: new Date().toLocaleDateString('fr-FR'),
+    prixAcq: parseFloat(document.getElementById('new-acq').value) || 0,
+    travaux: parseFloat(document.getElementById('new-trav').value) || 0,
+    valeurBrute: parseFloat(document.getElementById('new-val').value) || 0,
+    loyer: parseFloat(document.getElementById('new-loyer').value) || 0,
+    charges: 0,
+    mensualite: parseFloat(document.getElementById('new-mens').value) || 0,
+    credits: [],
+    creditGroup: null,
+    dpe: null,
+    locataire: null,
+    bail: null,
+    customEncours: parseFloat(document.getElementById('new-enc').value) || 0,
+  };
+  BIENS.push(b);
+  saveData();
+  closeModal('modal-add');
+  renderDashboard();
+}
+
+// Init
+renderDashboard();
+renderProjection();
+</script>
+</body>
+</html>
